@@ -80,23 +80,43 @@ def handle(client_socket: socket.socket, addr):
                 
         print(f"[{tag}] finished {addr}")
 
-
+#this function takes a message from the one client and sends it to all other connected clients
 def broadcast(sender, message):
+
+    #lock is for thread sychronization meaning multiple clients can send and connect messages simultaneously 
+    # without causing errors or data loss
     with clients_lock:
+
+        #gets all the clients connected to the server and their usernames
         targets = list(client_list.items())
 
+    # Check if the sender is registered in the client list
+    # If not, exit the function
     if sender not in dict(targets):
         return
-
+    
+    # Format the message by adding the sender's username
     formatted_message = f"{dict(targets)[sender]}: {message}\n"
-
+    
+    # Print a server log showing how many clients will receive the message, -1 is to exclude the send from 
+    #receiving their own message
     print(f"[server] broadcast to {len(targets) - 1} client(s): {formatted_message}")
 
+     # Loop through all connected clients  
     for client, username in targets:
+
+        # Do not send the message back to the original sender
         if client != sender:
             try:
+                # Encode the message into UTF-8 bytes and send it to the client, from string to bytes
                 client.sendall(formatted_message.encode('utf-8'))
+
+             # Handle errors if a client disconnects or sending fails, so that the rest of the chat and messages 
+             #do not get interrupted
             except OSError:
+                
+                #if an error occurs, remove the client from the list and broadcast that they have left
+                #with clients_lock:
                 pass
 
 
