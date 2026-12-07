@@ -110,7 +110,7 @@ The menu does not open the GUI window. To chat in the GUI, host with option `1` 
 | `/quit`              | Disconnects and closes the window.                                      |
 | Close button (✕)     | Also disconnects cleanly and notifies the server.                       |
 
-Other users' messages appear as `username: message`. When someone joins or leaves you will see `INFO username joined` / `INFO username left`.
+Other users' messages appear as `username: message`. When someone joins or leaves, the room is notified with a line like `alice: INFO alice joined` or `alice: INFO alice left`.
 
 The window is resizable (minimum 300×200). If the server goes away, the window shows `[Disconnected from the server]`.
 
@@ -151,4 +151,4 @@ The GUI client and the server exchange simple newline-terminated text commands o
 | `WHO`                     | List connected users |
 | `QUIT`                    | Disconnect           |
 
-The server replies with `OK`, `ERROR ...`, `USERS ...`, `INFO ...` or `BYE`, and relays chat messages as `<name>: <message>`.
+The server replies directly with `OK ...`, `ERROR ...`, `USERS ...` or `BYE`. Chat messages and join/leave notices are relayed to everyone else as `<name>: <message>`, so a join arrives as `alice: INFO alice joined`.
