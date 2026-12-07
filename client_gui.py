@@ -4,6 +4,7 @@ import queue
 import tkinter as tk
 from tkinter import scrolledtext, simpledialog, messagebox
 
+# replace with the ip address needed to connect to a server on another machine
 HOST = "127.0.0.1"
 PORT = 56437  # has to match the server port
 
