@@ -1,5 +1,5 @@
 import server
-import client
+import client_gui
 
 def title():
     print("    ||                  ||")
@@ -22,6 +22,6 @@ print()
 if userResponse == 1:
     server.main()
 elif userResponse == 2:
-    client.main()
+        client_gui.main()
 else:
     print("Invalid choice")
