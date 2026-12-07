@@ -1,4 +1,11 @@
 # SocketChat
+``` text
+    ||                  ||
+====||--------||--------||====
+    ||       CHAT       ||
+====||________||________||====
+    ||                  ||
+```
 
 A simple multi-user chat system built with Python sockets and threads. One process hosts a chat room (the server), and any number of people can join it with the **desktop GUI client**.
 
