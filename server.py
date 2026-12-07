@@ -9,23 +9,33 @@ client_list = {}
 clients_lock = threading.Lock()
 
 
-
+# this function handles the overall message transmission between the server and the client
 def handle(client_socket: socket.socket, addr):
+    # fetches the current thread's name and assigns it to tag
     tag = threading.current_thread().name
     print(f"[{tag}] connection from {addr}")
 
+    # try-catch block that will 
     try:
+        # for reading input, wraps the socket so it can be read like a file
+        # the choice of /n was made to mark the end of each message, as the communication between
+        # the server and client are sent over TCP, a byte stream, use of with makes
+        # sure the socket is closed after it is done
         with client_socket, client_socket.makefile("r", encoding="utf-8", errors="replace", newline="\n") as lines:
+            # each iteration gives you one line with a new line as its end
             for line in lines:
                 text = line.strip()
-
+               
+                # skips to next iteration (line) if the current one did not get any text back
                 if not text:
                     continue
 
                 print(f"[{tag}] received from {addr}: {text}")
+                # parses the recieved message into a command and an argument, by a space character
                 command, _, rest = text.partition(" ")
                 command = command.upper()
 
+                # LOGIN rejects you if you are already logged in or it the name fails the name rule
                 if command == "LOGIN":
                     if client_socket in client_list:
                         client_socket.sendall("ERROR you are already logged in\n".encode("utf-8"))
@@ -34,6 +44,7 @@ def handle(client_socket: socket.socket, addr):
                         client_socket.sendall("ERROR name must be 1 to 12 letters, digits or _\n".encode("utf-8"))
 
                     else:
+                        # lock is used so that two threads cant have the same name at the same time
                         with clients_lock:
                             taken = rest in client_list.values()
 
@@ -66,7 +77,10 @@ def handle(client_socket: socket.socket, addr):
 
                 else:
                     client_socket.sendall("ERROR unknown command (LOGIN, SAY, WHO, QUIT)\n".encode("utf-8"))
-
+    # cleanup for one client's connection, decides what happens
+    # when that client's loop stops
+    # this happenes when the client's app crashes, or their network drops
+    # or they kill the process
     except (ConnectionResetError, BrokenPipeError):
         print(f"[{tag}] {addr} dropped the connection")
     finally:
